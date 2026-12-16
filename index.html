@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My TeraBox Video Player</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    body { font-family: sans-serif; background: #121212; color: #fff; text-align: center; padding: 20px; }
+    .box { max-width: 700px; margin: auto; background: #1e1e1e; padding: 20px; border-radius: 10px; }
+    input { width: 70%; padding: 12px; border-radius: 5px; border: none; margin-bottom: 10px; }
+    button { padding: 12px 20px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    video { width: 100%; margin-top: 20px; border-radius: 8px; background: #000; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>TeraBox Online Player</h2>
+    <input type="text" id="videoUrl" placeholder="यहाँ डायरेक्ट वीडियो या TeraBox लिंक पेस्ट करें...">
+    <button onclick="playVideo()">Play Video</button>
+    <video id="player" controls></video>
+  </div>
+
+  <script>
+    function playVideo() {
+      const rawUrl = document.getElementById('videoUrl').value.trim();
+      if (!rawUrl) return alert("कृपया पहले लिंक डालें!");
+
+      // वीडियो लिंक को अपने Cloudflare प्रॉक्सी के ज़रिए लोड करें
+      const streamUrl = `/proxy?url=${encodeURIComponent(rawUrl)}`;
+      const video = document.getElementById('player');
+
+      if (Hls.isSupported() && rawUrl.includes('.m3u8')) {
+        const hls = new Hls();
+        hls.loadSource(streamUrl);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => video.play());
+      } else {
+        video.src = streamUrl;
+        video.play();
+      }
+    }
+  </script>
+</body>
+</html>
